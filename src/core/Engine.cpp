@@ -1,4 +1,5 @@
-#include "Engine.h"
+// LEGACY (pre-v1.0): to be replaced in walkthrough 001
+#include "core/Engine.hpp"
 #include <iostream>
 
 Engine::Engine(int width, int height, const char* title) 

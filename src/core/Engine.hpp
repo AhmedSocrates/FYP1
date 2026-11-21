@@ -1,9 +1,10 @@
+// LEGACY (pre-v1.0): to be replaced in walkthrough 001
 #pragma once
 #include <GLFW/glfw3.h>
 #include <vector>
 #include <memory>
 #include <string>
-#include "Entity.h" // Include our new class
+#include "scene/Entity.hpp" // Include our new class
 
 class Engine {
 public:

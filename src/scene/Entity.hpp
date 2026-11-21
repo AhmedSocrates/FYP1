@@ -1,3 +1,4 @@
+// LEGACY (pre-v1.0): to be replaced in walkthrough 001
 #pragma once
 #include <string>
 #include <iostream>
