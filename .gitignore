@@ -25,3 +25,7 @@ __pycache__/
 exports/*.json
 logs/
 eval/runs/
+docs/
+CLAUDE.md
+FUTURE.md
+attic/
