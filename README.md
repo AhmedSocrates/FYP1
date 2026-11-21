@@ -1,74 +1,42 @@
-#  Agentic 3D Engine
-> **Procedural World Generation via Fine-Tuned Embedded Scripting**
+# Agentic 3D Engine
 
-[![Research Phase](https://img.shields.io/badge/Status-Research%20%26%20Development-blue)](#)
-[![Architecture](https://img.shields.io/badge/Architecture-C%2B%2B%20%7C%20OpenGL%20%7C%20Python-orange)](#)
-[![AI Integration](https://img.shields.io/badge/AI-Local%20LLM%20Agent-purple)](#)
+**Development of an AI-Driven 3D Engine for Procedural World Generation**
+Final Year Project — SECJ 3032, Faculty of Computing, UTM
+Author: Ahmed Mohamed Khalid Elfaki
 
-Welcome to the **Agentic 3D Engine**. This project is a minimal, research-driven 3D game engine designed from the ground up to be coded, controlled, and populated entirely by an autonomous Artificial Intelligence agent at runtime. 
+A desktop C++17 / OpenGL 3.3 engine in which an LLM (Google Gemini) turns a natural-language prompt into a Python placement script. The engine runs the script through an embedded Python interpreter (pybind11), checks the resulting scene deterministically (AABB collisions, syntax/runtime errors), and feeds structured errors back to the LLM so it can revise its own script — up to 5 times — without human help. Validated scenes export to JSON for Unreal Engine 5.
 
-Instead of treating Artificial Intelligence as a static asset generator, this system treats the AI as an active **Software Engineer**.
+The thesis objectives (O1–O4) define the core. The research extension (O5, pending supervisor approval) asks a sharper question: **where does an LLM's spatial reasoning fail, and does giving it an explicit world model (a simulator it can query before committing) fix those failures better than after-the-fact error feedback?**
 
----
+Source documents: FYP1 thesis (A23CS0286), SRS v1.0 (22/05/2026), SDD rev 01 (11/06/2026), STD v1.0 (21/06/2026).
 
-##  The Problem Context
+## Status
 
-The current landscape of 3D environment generation is split into two extremes:
-1. **Traditional Engines (Unreal/Unity):** Highly deterministic and performant, but require massive amounts of manual human labor or complex visual scripting to place objects, configure lighting, and set up spatial logic.
-2. **Pure Generative AI (Text-to-3D / NeRFs):** Models that output meshes or point clouds directly from text. These are computationally massive, act as uneditable "black boxes," and struggle fundamentally with precise spatial reasoning and collision logic.
+| Milestone | Target | State |
+|---|---|---|
+| M0 — Toolchain + first window | 22 Nov 2026 | In progress |
+| M1 — Sprint 1: viewport, entities, prompt → Gemini, clear (US01–03) | 6 Dec 2026 | Not started |
+| M2 — Sprints 2–4: camera, export, pybind11, AABB, revision loop | 3 Jan 2027 | Not started |
+| **M3 — v1.0: all STD tests pass, UE5 import shown** | **10 Jan 2027** | Not started |
+| M4 — Evaluation harness + baseline results | 17 Jan 2027 | Not started |
+| M5 — World model (L1) + ablations | 31 Jan 2027 | Not started |
+| M6 — Final report and demo | 14 Feb 2027 | Not started |
 
-##  The Solution: A Neuro-Symbolic Approach
+## Build (Windows 10/11)
 
-This project bridges the gap by building a "sandbox" specifically for an AI. 
+Prerequisites: Visual Studio 2022 (Desktop C++ workload), CMake ≥ 3.21, Git, vcpkg with `VCPKG_ROOT` set.
 
-When a user provides a natural language prompt (e.g., *"Build a dark medieval camp with 3 tents arranged in a circle around a fire"*), a fine-tuned Large Language Model (LLM) instantly writes the scripting logic required to generate, place, and arrange the 3D environment. 
+```powershell
+cmake --preset windows-debug
+cmake --build --preset windows-debug
+.\build\windows-debug\Debug\agentic3d.exe
+```
 
-The engine instantly parses this generated code, rendering the procedural world in real-time.
+The LLM key is read from the `GEMINI_API_KEY` environment variable (see `.env.example`). It must never be committed (NFR04).
 
----
+## Working principles
 
-##  Core Architecture
-
-The system is built on a modular, three-layer architecture to separate the rendering mathematics from the AI logic:
-
-### 1. The Rendering Core (Low-Level Engine)
-Built in **C++ and OpenGL**, this is the foundation of the system. It handles the heavy computational lifting that LLMs are traditionally bad at:
-* Window creation and Render loops.
-* Shader compilation and mesh loading (`.obj`).
-* Basic lighting paradigms and camera systems.
-* Axis-Aligned Bounding Box (AABB) collision detection.
-
-### 2. The Scripting Bridge (The API)
-A deterministic embedded API (using **Python**) that allows external scripts to manipulate the engine state at runtime without requiring a C++ recompilation. It exposes a strict vocabulary of commands to the AI, such as:
-* `world.set_time(time_of_day) and world.set_time(time_of_month)`
-* `world.spawn_entity(asset_id, x, y, z)`
-* `physics.check_overlap(entity_a, entity_b)`
-
-### 3. The Agent Developer (Semantic Processor)
-A local, open-weight LLM fine-tuned specifically on the engine's API. It acts as a translator between human intent (natural language) and the engine's deterministic rule set (executable scripts).
-
----
-
-##  The Secret Sauce: The Agentic Feedback Loop
-
-LLMs naturally hallucinate and write buggy code. The core innovation of this engine is its **Agentic Feedback Loop**. 
-
-If the AI agent writes a script with a syntax error, or if its spatial math places a tree *inside* a solid house, the system does not crash. Instead:
-1. The C++ runtime catches the exception or collision logic error.
-2. The engine converts the error into a structured text prompt (e.g., *"Syntax Error on line 14: 'spawn_tree' is not a recognized function."*).
-3. The error is fed **back** to the LLM.
-4. The AI autonomously debugs its own code and re-submits the script until the world generates successfully.
-
----
-
-##  Academic Research Focus
-
-Developed as a formal research project, this repository serves as a testing apparatus to measure the spatial reasoning and self-correction capabilities of smaller, locally hosted LLMs. The research actively evaluates:
-
-* **Execution Success Rate (ESR):** The frequency at which the AI generates syntactically correct, executable code on the first attempt.(tbd later, will be postponed for now)
-* **Self-Correction Rate (SCR):** The AI's ability to successfully debug its own spatial and logical errors via the engine's feedback loop.
-* **Constraint Satisfaction:** The accuracy of the AI in adhering strictly to numerical and spatial instructions provided in the human prompt.
-* **Spatial Coherence:** The frequency of logical collision errors (e.g., floating objects, overlapping meshes) generated by the model's spatial planning.
-
----
-*Note: Installation, setup, and build instructions will be added to this repository as the C++ core development progresses.*
+1. **AI may write the code; I must understand every line and every decision before it is merged.**
+2. **Every concept is derived on paper and proven by a test, and I can explain it without notes.**
+3. **The core (v1.0) ships before any extension starts.**
+4. **Anything outside scope is parked as future work, not put into the code.**
