@@ -1,0 +1,31 @@
+# Build output
+build/
+out/
+CMakeUserPresets.json
+
+# vcpkg
+vcpkg_installed/
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Secrets — NFR04: the API key must never be committed
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Runtime output
+exports/*.json
+logs/
+eval/runs/
+docs/
+CLAUDE.md
+FUTURE.md
+attic/
